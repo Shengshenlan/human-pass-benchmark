@@ -1,0 +1,21 @@
+index.html
+  s_1e53947c1f3206::t_a8350d26916a5c 1-355
+tokens.css
+  s_1e53947c1f3206::t_f3241f25802865 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0df6da80d6fc13b512ac0ed1ab66fd08ea3c6c2e",
+  "prompts": {},
+  "sessions": {
+    "s_1e53947c1f3206": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22f53-f370-7373-9406-e0df24dd114c",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Lan Zhu <zhulan@changtianyun.com>"
+    }
+  }
+}
