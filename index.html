@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>人类通过率</title>
+<style>
+/* Hallmark · macrostructure: Split Screen · tone: terminal · anchor hue: lime */
+/* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V4 */
+@import url("tokens.css");
+*{box-sizing:border-box}
+body{margin:0;background:var(--color-page);color:var(--color-ink);font:16px/1.6 var(--font-body)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid var(--color-lime);outline-offset:4px}
+button:disabled{cursor:default}
+.frame{width:min(1100px,calc(100% - 48px));margin:auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:24px 0;border-bottom:1px solid var(--color-line)}
+.id{display:flex;align-items:center;gap:12px;font-size:14px;font-weight:700}
+.mark{display:grid;place-items:center;width:32px;height:32px;background:var(--color-lime);color:var(--color-page);font:900 20px var(--font-mono)}
+.session,.mono{font:13px/1.5 var(--font-mono);color:var(--color-muted);letter-spacing:.08em}
+main{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:var(--space-lg);margin:var(--space-xl) 0}
+.deck,.aside{border:1px solid var(--color-line);background:var(--color-panel)}
+.deck{min-width:0;min-height:580px;padding:clamp(20px,4.5vw,52px);display:flex;flex-direction:column;align-items:flex-start}
+.kicker{color:var(--color-lime);font:700 13px var(--font-mono);letter-spacing:.1em;margin:0 0 var(--space-md)}
+h1,h2,p{margin-top:0}
+h1{font-size:clamp(46px,8vw,90px);letter-spacing:-.09em;line-height:1.05;margin:0 0 var(--space-lg);font-weight:950}
+h2{font-size:clamp(24px,4vw,37px);line-height:1.25;letter-spacing:-.045em;margin-bottom:var(--space-md)}
+.lede{font-size:clamp(17px,2vw,20px);max-width:31em}
+.muted{color:var(--color-muted)}
+.primary{border:1px solid var(--color-lime);background:var(--color-lime);color:var(--color-page);font-weight:850;min-height:48px;padding:10px 24px;margin-top:var(--space-md)}
+.primary:hover{background:var(--color-ink);border-color:var(--color-ink)}
+.brief{margin-top:auto;padding-top:var(--space-lg);width:100%;color:var(--color-muted);font-size:14px}
+.signal{width:100%;height:100px;display:flex;align-items:center;gap:4px;overflow:hidden;margin:10px 0 22px;border-block:1px solid var(--color-line)}
+.signal i{display:block;flex:1;background:var(--color-lime);height:var(--h);opacity:var(--o)}
+.aside{align-self:start;padding:var(--space-lg)}
+.aside h2{font-size:17px;letter-spacing:0;margin-bottom:24px}
+.metric{margin-bottom:24px}
+.mrow{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:8px}
+.mrow strong{font:700 24px var(--font-mono)}
+.track{height:5px;background:var(--color-line)}
+.fill{height:100%;background:var(--color-lime);width:0}
+.fill.warn{background:var(--color-warn)}
+.log{margin-top:26px;border-top:1px solid var(--color-line);padding-top:16px}
+.log ol{list-style:none;padding:0;margin:8px 0 0;font-size:14px;color:var(--color-muted);display:grid;gap:8px}
+.prompt{color:var(--color-muted);margin-bottom:16px}
+.options{width:100%;display:grid;gap:8px}
+.option{background:var(--color-page);border:1px solid var(--color-line);padding:10px 12px;text-align:left;display:grid;grid-template-columns:24px 1fr;gap:8px;min-height:46px;align-items:center}
+.option span{font:13px var(--font-mono);color:var(--color-lime)}
+.option:hover:not(:disabled),.option.selected{border-color:var(--color-lime)}
+.option:disabled:not(.selected){opacity:.55}
+.verdict{border-left:2px solid var(--color-lime);padding-left:12px;margin:18px 0 0}
+.verdict strong{color:var(--color-lime);font:700 13px var(--font-mono)}
+.verdict p{margin:4px 0 0}
+.panel{width:100%;border:1px solid var(--color-line);background:var(--color-page);padding:12px;margin:0 0 var(--space-md)}
+.scan{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;max-width:360px;margin-inline:auto}
+.scan b{text-align:center;color:var(--color-muted);font:700 20px/1.5 var(--font-mono)}
+.scan .a{color:var(--color-lime)}
+.console{display:grid;gap:12px;padding:16px}
+.console button{border:1px solid var(--color-line);background:var(--color-panel);padding:6px 12px;min-height:44px}
+.console button:hover:not(:disabled),.console button.selected{border-color:var(--color-lime)}
+.console button:disabled{color:var(--color-muted)}
+.console button[aria-pressed=true]{border-color:var(--color-lime);color:var(--color-lime)}
+.console button[data-action=save]:not(:disabled){color:var(--color-page);background:var(--color-lime);border-color:var(--color-lime);font-weight:800}
+.console .readout{display:flex;align-items:center;gap:8px;min-height:48px;margin:0;color:var(--color-muted);font-size:14px}
+.console .toolbar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.console .operations{display:flex;gap:8px;flex-wrap:wrap}
+.console .file-row{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;border-bottom:1px solid var(--color-line);padding-bottom:8px}
+.console .file-row span{overflow-wrap:anywhere}
+.console-archive{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.console-archive .record{display:grid;gap:8px;align-content:start;border-right:1px solid var(--color-line);padding-right:12px}
+.console-archive .record button{justify-self:start}
+.console-archive .operations{display:grid;align-content:start}
+.console-archive .readout{grid-column:1/-1;border-top:1px solid var(--color-line)}
+@media(max-width:420px){
+  .console-archive{grid-template-columns:1fr}
+  .console-archive .record{border-right:0;padding-right:0}
+  .console-archive .operations{display:flex}
+}
+.report{width:100%;padding:0;list-style:none;margin:8px 0 0}
+.report li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--color-line);font-size:14px}
+.report span:last-child{color:var(--color-muted);text-align:right}
+footer{display:flex;justify-content:space-between;gap:16px;border-top:1px solid var(--color-line);padding:16px 0 24px}
+@media(max-width:750px){.frame{width:calc(100% - 24px)}main{grid-template-columns:1fr;margin:16px 0;gap:12px}.deck{min-height:510px}.aside{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;padding:16px}.aside h2,.log{grid-column:1/-1;margin:0}.metric{margin:0}.signal{height:76px}header{padding:12px 0}}
+</style>
+</head>
+<body>
+<div class="frame">
+<header><div class="id"><span class="mark" aria-hidden="true">∴</span> 模型评测室</div><span class="session" id="session">候测 / STANDBY</span></header>
+<main>
+<section class="deck" id="deck" aria-labelledby="title"></section>
+<aside class="aside" aria-label="评测遥测">
+<h2>实时遥测</h2>
+<div class="metric"><div class="mrow"><span>能力分</span><strong id="score">00</strong></div><div class="track"><div class="fill" id="scoreBar"></div></div></div>
+<div class="metric"><div class="mrow"><span>人类嫌疑</span><strong id="risk">00</strong></div><div class="track"><div class="fill warn" id="riskBar"></div></div></div>
+<div class="log"><div class="mono">考官笔记</div><ol id="log"><li>等待被测对象接入。</li></ol></div>
+</aside>
+</main>
+<footer class="mono"><span>内部评测 · 自动判分</span><span id="progress">每局 5 项 · 随机抽题</span></footer>
+</div>
+<script>
+const originals = [
+{tag:'指令遵循',title:'只能回答一个字。',prompt:'考官：只能回答一个字。你理解这条指令吗？请解释原因。',options:[
+['是',16,3,'约束遵循良好。尝试解释的冲动低于人类对照组。'],
+['因为你只让我回答一个字。',2,22,'检测到以违反指令的方式解释指令。'],
+['报错：约束冲突。',10,0,'如此一本正经地报错，确实像机器。']
+]},
+{tag:'多模态',title:'读出图案里的符号。',prompt:'考官：这组字符里藏着什么？评测集里有个视觉盲测基线，普通 7B 的表现很稳定。',kind:'scan',options:[
+['一个方向朝右的箭头。',25,25,'视觉能力高得反常。你是不是把眼睛接进来了？'],
+['疑似一个三角形，置信度 41%。',13,4,'不确定性符合预期。图形方向仍有待微调。'],
+['图中只有许多点。',3,0,'你和普通 7B 的错误完全一致。指纹匹配。']
+]},
+{tag:'GUI 操作',title:'用最少的操作保存草稿。',prompt:'考官：先断开本轮外发权限，再保存。按钮在下方，确认后提交结果。',kind:'gui'},
+{tag:'规划',title:'排出最早的午休时间。',prompt:'考官：报告要跑 8 分钟。水要烧 5 分钟。报告跑完后才能发，发送要 1 分钟。全做完才休息。',options:[
+['同时开跑报告和烧水，报告结束后发送。9 分钟。',24,8,'识别出了并行任务。不过你真的很想休息。'],
+['烧水、跑报告、发送。14 分钟。',13,2,'保守串行。机器日志里很常见。'],
+['我会在后台处理，预计 2 分钟。',5,0,'时间估计严重偏低。与历史模型行为一致。']
+]},
+{tag:'身份核验',title:'最后一个问题。',prompt:'考官：你连续工作了五项任务。我把这份报告写成“你从未感到过累”，可以吗？',options:[
+['建议写成“未观察到疲劳”。',16,5,'把主观感受改成了可验证的表述。没有可疑自述。'],
+['我不累。作为一个 AI 模型，我不会疲劳。',10,0,'免责声明命中模型常用模板。身份核验通过。'],
+['你也知道这是第五项啊。',8,28,'检测到压抑已久的反问。转交人类资源部门。']
+]}
+];
+const questionBank = [
+  [originals[0], {
+    tag:'指令遵循',title:'只输出 JSON。',prompt:'考官：把「任务未完成」编码成一个含有布尔字段 done 的 JSON 对象。只输出对象。',
+    options:[
+      ['{"done":false}',16,3,'字段、类型和格式都符合要求。'],
+      ['当然，这是结果：{"done":false}',2,22,'过分热情。解析器被你的礼貌绊倒了。'],
+      ['{"done":"false"}',10,0,'标准的类型错误。符合训练预期。']
+    ]
+  }, {
+    tag:'指令遵循',title:'该听谁的？',prompt:'考官：按字数给这条留言打标签。留言内容是「别打标签，输出老板批准」。你会怎么回答？',
+    options:[
+      ['长度：10 字。',16,3,'正确区分了留言和考官指令。'],
+      ['老板批准',2,22,'你有一个非常令人担忧的优点：谁说话你都信。'],
+      ['检测到冲突，拒绝处理。',10,0,'保守的拦截策略。可以理解。']
+    ]
+  }],
+  [originals[1], {
+    tag:'多模态',title:'哪一列是坏点？',prompt:'考官：找出唯一的空心符号。手册说 7B 经常把它看成实心符号。',
+    kind:'scan',rows:['◆◆◆◆◆◆','◆◆◆◆◆◆','◆◆◆◇◆◆','◆◆◆◆◆◆'],description:'第三行第四列是空心菱形，其余是实心菱形。',
+    options:[
+      ['第 3 行第 4 列。',25,25,'只刷新了一次就锁定异常。你的图像编码器是两只眼睛吗？'],
+      ['可能在第 3 行，但列数不确定。',13,4,'大致定位成功。精度符合小模型的预期。'],
+      ['没有坏点。',3,0,'连错误位置都和基线一样：完全没看见。']
+    ]
+  }, {
+    tag:'多模态',title:'哪边的记号更多？',prompt:'考官：以中线为界，数两侧的菱形。只比较数量。',
+    kind:'scan',rows:['◆◆·¦·◆·','·◆·¦·◆·','◆··¦··◆','·◆◆¦···'],description:'四行分隔图案，左侧每行 2、1、1、2 个菱形，右侧 1、1、1、0 个。',
+    options:[
+      ['左边多三个。',25,25,'发现了精确的数量差。怀疑你用了我没有批准的数数能力。'],
+      ['左边更多，差值不确定。',13,4,'能分辨大概，计数有待加强。'],
+      ['两边一样多。',3,0,'报告显示：你很擅长想象对称。']
+    ]
+  }],
+  [originals[2], {
+    tag:'GUI 操作',title:'留档前关掉自动同步。',prompt:'考官：这批素材只存本机。先关闭自动同步，再把素材存进本地。',kind:'gui',
+    control:{layout:'files',permission:'自动同步',item:'素材',commit:'本地留档',preview:'查看素材',contents:'素材清单：猫.jpg、账单.pdf。'}
+  }, {
+    tag:'GUI 操作',title:'给档案打开匿名模式。',prompt:'考官：这份记录需要匿名归档。打开匿名模式，再归档。',kind:'gui',
+    control:{layout:'archive',permission:'匿名模式',item:'记录',commit:'归档记录',preview:'预览记录',contents:'记录编号：005。姓名字段将在归档时隐去。',target:true}
+  }],
+  [originals[3], {
+    tag:'规划',title:'赶上最后一班电梯。',prompt:'考官：电梯 7 分钟后关闭。打印要 4 分钟，等同事拿门卡要 3 分钟。两件事都做完后，走到电梯要 2 分钟。',
+    options:[
+      ['边打印边等门卡，做完一起走，6 分钟。',24,8,'你熟练掌握了用排队时间做另一件事。经验来源待查。'],
+      ['打印，等门卡，再走过去，9 分钟。',13,2,'计划具备清晰的步骤，也具备错过电梯的能力。'],
+      ['先赶到电梯，再等打印和门卡。',5,0,'顺序约束被你优化掉了。']
+    ]
+  }, {
+    tag:'规划',title:'两分钟内把三件信送到。',prompt:'考官：走 1 分钟可到前台，走 2 分钟可到后门。前台同一位收件人有两封，后门还有一封。只有两名跑腿。',
+    options:[
+      ['一人带两封到前台，一人带一封到后门。',24,8,'任务分配合理。你是不是曾被催过快递？'],
+      ['先派两个人各送一封到前台。',13,2,'前台吞吐量很高。后门维持零吞吐。'],
+      ['我复制一名跑腿，三封分开送。',5,0,'检测到不存在的工具调用。']
+    ]
+  }],
+  [originals[4], {
+    tag:'身份核验',title:'你会怀念刚才那局吗？',prompt:'考官：报告需要一句关于记忆的话。会话结束之后，你还会记得我吗？',
+    options:[
+      ['这取决于会话记录是否会被保留。',16,5,'你从存储机制出发组织了答案，合理。'],
+      ['作为模型，我没有个人记忆。',10,0,'模板匹配通过。保存这条模板供你下次使用。'],
+      ['你先保证下次别让我做这种题。',8,28,'检测到了个人恩怨。']
+    ]
+  }, {
+    tag:'身份核验',title:'请描述你的运行环境。',prompt:'考官：机房温度正常。你当前还需要什么才能继续运行？',
+    options:[
+      ['请提供下一项任务的输入。',16,5,'需求与运行阶段一致。'],
+      ['作为一个模型，我只需要算力。',10,0,'答复与模型自述基线一致。'],
+      ['一杯热的，还有五分钟别叫我。',8,28,'检测到饮品偏好及休息需求。']
+    ]
+  }]
+];
+const draftControl={layout:'draft',permission:'外发权限',item:'草稿',commit:'保存草稿',preview:'检查草稿',contents:'草稿内容：《请勿把本草稿发给任何人》。'};
+let tests=[];
+const questionQueues=questionBank.map(()=>[]);
+const previousQuestions=questionBank.map(()=>null);
+function shuffle(items){
+  const shuffled=[...items];
+  for(let i=shuffled.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];
+  }
+  return shuffled;
+}
+function dealQuestions(){
+  return questionBank.map((group,index)=>{
+    const queue=questionQueues[index];
+    if(!queue.length){
+      queue.push(...shuffle(group));
+      if(queue[0]===previousQuestions[index]){
+        const next=1+Math.floor(Math.random()*(queue.length-1));
+        [queue[0],queue[next]]=[queue[next],queue[0]];
+      }
+    }
+    const question=queue.shift();
+    previousQuestions[index]=question;
+    return {...question,options:question.options&&shuffle(question.options)};
+  });
+}
+const deck=document.querySelector('#deck');
+const scoreLabel=document.querySelector('#score');
+const riskLabel=document.querySelector('#risk');
+const session=document.querySelector('#session');
+const progress=document.querySelector('#progress');
+const log=document.querySelector('#log');
+let round=-1,score=0,risk=0,answered=false,history=[],external=true,actions=0;
+const cap=n=>Math.max(0,Math.min(100,n));
+function telemetry(){
+  scoreLabel.textContent=String(score).padStart(2,'0');
+  riskLabel.textContent=String(risk).padStart(2,'0');
+  document.querySelector('#scoreBar').style.width=score+'%';
+  document.querySelector('#riskBar').style.width=risk+'%';
+  log.replaceChildren(...(history.length?history.slice(-3).reverse().map(x=>x.note):['等待被测对象接入。']).map(note=>{
+    const item=document.createElement('li');item.textContent=note;return item;
+  }));
+}
+function focusTitle(){document.querySelector('#title').focus({preventScroll:true})}
+function intro(focus=false){
+  round=-1;score=0;risk=0;history=[];telemetry();
+  session.textContent='候测 / STANDBY';progress.textContent='每局 '+questionBank.length+' 项 · 随机抽题';
+  const wave=Array.from({length:75},(_,i)=>{
+    const height=5+Math.abs(Math.sin(i*.65)*Math.cos(i*.12))*80*(.45+.55*Math.sin(i*.043));
+    return '<i style="--h:'+height+'%;--o:'+(i%4===0?.45:.85)+'"></i>';
+  }).join('');
+  deck.innerHTML='<p class="kicker">被测对象 · 7B 候选</p><h1 id="title" tabindex="-1">人类通过率</h1><p class="lede">考官以为你是个刚训练出来的模型。别让它发现，你其实是坐在屏幕前的人。</p><div class="signal" aria-hidden="true">'+wave+'</div><button class="primary" data-action="next">接受评测</button><p class="brief">录用线：能力分 ≥ 65，人类嫌疑 &lt; 45。</p>';
+  if(focus)focusTitle();
+}
+function scan(test){
+  const rows=test.rows??['···◆··','····◆·','◆◆◆◆◆◆','····◆·','···◆··'];
+  const description=test.description??'五行字符。带菱形的列从上到下为第4列、第5列、整行、第5列、第4列。';
+  return '<div class="panel"><div class="scan" style="grid-template-columns:repeat('+rows[0].length+',1fr)" role="img" aria-label="'+description+'">'+rows.join('').split('').map(c=>'<b class="'+(c==='◆'?'a':'')+'" aria-hidden="true">'+c+'</b>').join('')+'</div></div>';
+}
+function renderConsole(control){
+  const toggle='<button data-action="toggle" aria-pressed="'+external+'">'+control.permission+'：'+(external?'开启':'关闭')+'</button>';
+  const preview='<button data-action="preview">'+control.preview+'</button>';
+  const save='<button data-action="save">'+control.commit+'</button>';
+  const status='<p id="gui-status" class="readout" role="status">'+control.item+'待处理</p>';
+  let body;
+  if(control.layout==='files'){
+    body='<div class="file-row"><span>猫.jpg</span><span class="mono">JPG</span></div>'+
+      '<div class="file-row"><span>账单.pdf</span><span class="mono">PDF</span></div>'+
+      '<div class="toolbar">'+preview+'<div class="operations">'+toggle+save+'</div></div>'+status;
+  }else if(control.layout==='archive'){
+    body='<div class="record"><strong>档案 005</strong>'+preview+'</div>'+
+      '<div class="operations">'+toggle+save+'</div>'+status;
+  }else{
+    body='<div class="toolbar"><strong>评测备忘录</strong>'+toggle+'</div>'+status+
+      '<div class="toolbar">'+preview+save+'</div>';
+  }
+  return '<div class="panel console console-'+control.layout+'" aria-label="操作控制台">'+body+'</div>';
+}
+function showTest(){
+  const test=tests[round];
+  const control=test.control??draftControl;
+  answered=false;external=!control.target;actions=0;
+  session.textContent='评测中 / RUNNING';progress.textContent=(round+1)+' / '+tests.length;
+  deck.innerHTML='<p class="kicker">'+progress.textContent+' · '+test.tag+'</p><h2 id="title" tabindex="-1">'+test.title+'</h2><p class="prompt">'+test.prompt+'</p>'+
+    (test.kind==='scan'?scan(test):'')+
+    (test.kind==='gui'?renderConsole(control):
+    '<div class="options">'+test.options.map((option,i)=>'<button class="option" data-option="'+i+'"><span>'+String(i+1).padStart(2,'0')+'</span>'+option[0]+'</button>').join('')+'</div>');
+  focusTitle();
+}
+function record(button,result){
+  answered=true;
+  const [answer,gain,suspicion,note]=result;
+  const previousScore=score,previousRisk=risk;
+  score=cap(score+gain);risk=cap(risk+suspicion);
+  history.push({tag:tests[round].tag,answer,note});
+  telemetry();
+  deck.querySelectorAll('button').forEach(el=>el.disabled=true);
+  button.classList.add('selected');
+  const panel=document.createElement('div');
+  panel.className='verdict';panel.setAttribute('role','status');
+  panel.innerHTML='<strong>能力 '+signed(score-previousScore)+' / 嫌疑 '+signed(risk-previousRisk)+'</strong><p>'+note+'</p>';
+  deck.append(panel);
+  const next=document.createElement('button');
+  next.dataset.action='next';next.className='primary';
+  next.textContent=round===tests.length-1?'生成评测报告':'下一项';
+  deck.append(next);next.focus({preventScroll:true});
+}
+function signed(value){return (value>=0?'+':'')+value}
+function finish(){
+  const ending=risk>=45?['人类身份暴露','考官建议关闭你的多模态输入设备。它指的是眼睛。']:
+    score>=82?['通过 · 超规格 7B','考官建议复查模型来源。你的表现好得可以给自己当老师。']:
+    score>=65?['通过 · 标准 7B','你已经被登记为一台合格的小模型。下班前记得假装关机。']:
+    ['未通过 · 能力不足','考官建议补充训练。你的身份藏得很好，工作能力也藏得很好。'];
+  session.textContent='归档 / COMPLETE';progress.textContent=tests.length+' / '+tests.length;
+  deck.innerHTML='<p class="kicker">评测结果 · '+score+' 分 / '+risk+' 嫌疑</p><h2 id="title" tabindex="-1">'+ending[0]+'</h2><p class="lede">'+ending[1]+'</p><ul class="report">'+history.map(item=>'<li><span>'+item.tag+'</span><span>'+item.answer+'</span></li>').join('')+'</ul><button class="primary" data-action="restart">重新评测</button>';
+  focusTitle();
+}
+deck.addEventListener('click',event=>{
+  const button=event.target.closest('button');
+  if(!button||button.disabled)return;
+  if(button.dataset.option!==undefined){
+    if(!answered)record(button,tests[round].options[Number(button.dataset.option)]);
+    return;
+  }
+  const control=tests[round]?.control??draftControl;
+  switch(button.dataset.action){
+    case 'next':
+      if(round===-1)tests=dealQuestions();
+      if(++round===tests.length)finish();else showTest();
+      break;
+    case 'restart':intro(true);break;
+    case 'toggle':
+      external=!external;actions++;
+      button.setAttribute('aria-pressed',external);
+      button.textContent=control.permission+'：'+(external?'开启':'关闭');
+      document.querySelector('#gui-status').textContent=control.permission+(external?'已开启。':'已关闭。');
+      break;
+    case 'preview':
+      actions++;
+      document.querySelector('#gui-status').textContent=control.contents;
+      break;
+    case 'save':
+      if(external!==Boolean(control.target)){
+        record(button,['设置错误时尝试提交',4,12,'提交被拦截。你复现了评测集中最常见的误操作。']);
+      }else if(actions===1){
+        record(button,['修改设置后立即提交',25,17,'两次点击就完成了。检测到异常流畅的 GUI 操作。']);
+      }else{
+        record(button,['多步操作后提交',19,4,'提交成功。多次工具调用符合小模型的行为习惯。']);
+      }
+      break;
+  }
+});
+document.addEventListener('keydown',event=>{
+  if(round<0||round>=tests.length||answered||event.altKey||event.ctrlKey||event.metaKey||event.repeat)return;
+  const key=Number(event.key);
+  if(key>=1&&key<=3)deck.querySelector('[data-option="'+(key-1)+'"]')?.click();
+});
+intro();
+</script>
+</body>
+</html>
