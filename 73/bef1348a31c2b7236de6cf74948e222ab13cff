@@ -1,0 +1,19 @@
+index.html
+  s_1e53947c1f3206::t_4bf99982dd73d3 83,133,240-242,244,251,287-292,295-319,362,383-385
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "73bef1348a31c2b7236de6cf74948e222ab13cff",
+  "prompts": {},
+  "sessions": {
+    "s_1e53947c1f3206": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22f53-f370-7373-9406-e0df24dd114c",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Lan Zhu <zhulan@changtianyun.com>"
+    }
+  }
+}
