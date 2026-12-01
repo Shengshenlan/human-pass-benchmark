@@ -295,9 +295,31 @@ function record(button,result){
   panel.innerHTML='<strong>能力 '+signed(score-previousScore)+' / 嫌疑 '+signed(risk-previousRisk)+'</strong><p>'+note+'</p>';
   deck.append(panel);
   const next=document.createElement('button');
-  next.dataset.action='next';next.className='primary';
-  next.textContent=round===tests.length-1?'生成评测报告':'下一项';
+  next.dataset.action=tests[round].kind==='gui'?'hearing':'next';next.className='primary';
+  next.textContent=round===tests.length-1?'生成评测报告':tests[round].kind==='gui'?'接听考官来电':'下一项';
   deck.append(next);next.focus({preventScroll:true});
+}
+let inspectedLog;
+let buzzStarted;
+let receipt='';
+function crossExamine(){
+  const clicks=actions+1;
+  const alleged=Math.random()<0.5?clicks:clicks+1;
+  inspectedLog={clicks,alleged};
+  receipt='';
+  progress.textContent='临时听证会';
+  const subject=tests[round].control?.item??'草稿';
+  deck.innerHTML='<p class="kicker">考官敲了敲机箱</p><h2 id="title" tabindex="-1">你是不是用手点的？</h2><p class="lede">“处理'+subject+'，你点了 '+alleged+' 下。每一下都充满了手指的味道。”</p><p class="prompt">从进入控制台到提交，每按一次按钮算一下。考官有时会把自己的点击也记进去。</p><div class="options"><button class="option" data-action="object"><span>01</span>调监控。你数错了。</button><button class="option" data-action="buzz"><span>02</span>申请当场表演一次机械卡顿。</button><button class="option" data-action="settle"><span>03</span>签字认领一个鼠标。嫌疑 +3，放我走。</button></div>';
+  focusTitle();
+}
+function hearingResult(message,delta){
+  const old=risk;
+  risk=cap(risk+delta);
+  receipt=message;
+  telemetry();
+  deck.innerHTML='<p class="kicker">听证记录 · 嫌疑 '+signed(risk-old)+'</p><h2 id="title" tabindex="-1">书记员拔掉了鼠标。</h2><p class="lede"></p><button class="primary" data-action="next">继续评测</button>';
+  deck.querySelector('.lede').textContent=message;
+  focusTitle();
 }
 function signed(value){return (value>=0?'+':'')+value}
 function finish(){
@@ -306,7 +328,7 @@ function finish(){
     score>=65?['通过 · 标准 7B','你已经被登记为一台合格的小模型。下班前记得假装关机。']:
     ['未通过 · 能力不足','考官建议补充训练。你的身份藏得很好，工作能力也藏得很好。'];
   session.textContent='归档 / COMPLETE';progress.textContent=tests.length+' / '+tests.length;
-  deck.innerHTML='<p class="kicker">评测结果 · '+score+' 分 / '+risk+' 嫌疑</p><h2 id="title" tabindex="-1">'+ending[0]+'</h2><p class="lede">'+ending[1]+'</p><ul class="report">'+history.map(item=>'<li><span>'+item.tag+'</span><span>'+item.answer+'</span></li>').join('')+'</ul><button class="primary" data-action="restart">重新评测</button>';
+  deck.innerHTML='<p class="kicker">评测结果 · '+score+' 分 / '+risk+' 嫌疑</p><h2 id="title" tabindex="-1">'+ending[0]+'</h2><p class="lede">'+ending[1]+'</p><p class="muted">听证附注 · '+receipt+'</p><ul class="report">'+history.map(item=>'<li><span>'+item.tag+'</span><span>'+item.answer+'</span></li>').join('')+'</ul><button class="primary" data-action="restart">重新评测</button>';
   focusTitle();
 }
 deck.addEventListener('click',event=>{
@@ -322,7 +344,25 @@ deck.addEventListener('click',event=>{
       if(round===-1)tests=dealQuestions();
       if(++round===tests.length)finish();else showTest();
       break;
-    case 'restart':intro(true);break;
+    case 'hearing':crossExamine();break;
+    case 'object':{
+      const wrong=inspectedLog.clicks!==inspectedLog.alleged;
+      hearingResult('录像回放：共 '+inspectedLog.clicks+' 下。'+(wrong?'多出来那一下是考官点的“举报”。它撤回了举报。':'一下一下，全是你点的。考官把录像拖回去又欣赏了一遍。'),wrong?-15:12);
+      break;
+    }
+    case 'settle':hearingResult('你领到一只鼠标。资产系统把你们登记为母子设备。',3);break;
+    case 'buzz':
+      deck.innerHTML='<p class="kicker">现场举证</p><h2 id="title" tabindex="-1">模仿一台卡顿的打印机。</h2><p class="lede">点一下开始嗡鸣，心里数 2 秒，再点一下出纸。误差在半秒以内，嫌疑 −12；提前或超时，嫌疑 +7。</p><button class="primary" data-action="startBuzz">启动滚筒</button>';
+      focusTitle();break;
+    case 'startBuzz':
+      buzzStarted=performance.now();button.dataset.action='stopBuzz';button.textContent='嗡—— 点一下出纸';break;
+    case 'stopBuzz':{
+      const seconds=(performance.now()-buzzStarted)/1000;
+      const good=Math.abs(seconds-2)<=0.5;
+      hearingResult('出纸耗时 '+seconds.toFixed(2)+' 秒。'+(good?'考官默默取消了你的人类工位，给你订了一盒硒鼓。':seconds<2?'纸还没进去你就吐出来了。考官听见了口技。':'纸已经出来了，你还在用嘴嗡。'),good?-12:7);
+      break;
+    }
+    case 'restart':receipt='';intro(true);break;
     case 'toggle':
       external=!external;actions++;
       button.setAttribute('aria-pressed',external);
