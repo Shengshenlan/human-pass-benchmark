@@ -1,0 +1,19 @@
+index.html
+  s_1e53947c1f3206::t_c52a942a6d6222 298-299,302-323,331,347-365
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "fda2468f644e928a71d4e98a810b93bdb676026a",
+  "prompts": {},
+  "sessions": {
+    "s_1e53947c1f3206": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22f53-f370-7373-9406-e0df24dd114c",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Lan Zhu <zhulan@changtianyun.com>"
+    }
+  }
+}
