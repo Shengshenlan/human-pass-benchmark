@@ -1,0 +1,21 @@
+index.html
+  s_bf0ea080c2bb88::t_aa52f6ebb677c1 5-7,11,14-21,24,26,28-38,40-84,86-210,212-219,222-249,251-283,285-297,300-315,317-322,324-350
+tokens.css
+  s_bf0ea080c2bb88::t_c3f0f3412d3785 1-749
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "2b27b6c2646ab5b05fa19560c7949cbae1b6d139",
+  "prompts": {},
+  "sessions": {
+    "s_bf0ea080c2bb88": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22f8f-f75d-74e2-b00a-40a84ec31053",
+        "model": "gpt-6-astra"
+      },
+      "human_author": "Lan Zhu <zhulan@changtianyun.com>"
+    }
+  }
+}
